@@ -384,7 +384,9 @@ def main():
 
     # Compare with baselines
     print("\nComparison:")
-    print(f"  BERT-ABMIL:       Spearman=0.9423, Entropy=1.0672")
+    print("  BERT-ABMIL (archived May-2026 legacy values; producer script "
+          "since deleted, unreproducible from surviving code): "
+          "Spearman=0.9423, Entropy=1.0672")
     print(f"  Sparse ABMIL:     Spearman=0.7037, Entropy=0.5076")
     print(f"  Sparse BERT-ABMIL: Spearman={results['spearman_corr']:.4f}, Entropy={results['attention_entropy']:.4f}")
 

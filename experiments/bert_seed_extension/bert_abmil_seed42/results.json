@@ -1,0 +1,32 @@
+{
+  "model": "bert_abmil",
+  "seed": 42,
+  "frozen_checkpoint": true,
+  "reevaluated_under_driver": true,
+  "checkpoint": "experiments/archive/bert_abmil/bert_abmil_best_model.pt",
+  "checkpoint_epoch": 7,
+  "recipe": "frozen production recipe; re-evaluated, not retrained",
+  "email_metrics": {
+    "email_auprc": 0.9983821177062203,
+    "email_f1": 0.9802263400074618,
+    "spearman_corr": 0.45420782524327274,
+    "attention_entropy": 1.062217212033458
+  },
+  "gt_strict": {
+    "p@1": 0.4752475247524752,
+    "p@3": 0.5066006600660066,
+    "p@5": 0.47301980198019805,
+    "r@1": 0.2254793336476505,
+    "r@3": 0.681437608046519,
+    "r@5": 0.8438020587773064,
+    "k@90": 5.717821782178218,
+    "mean_gold_rank": 3.719191026245482
+  },
+  "legacy_archive_email_metrics": {
+    "email_auprc": 0.9984002898399674,
+    "email_f1": 0.9803482587064677,
+    "spearman_corr": 0.9423249555797628,
+    "attention_entropy": 1.0672439134158194
+  },
+  "provenance": "Seed-42 member of the three-seed row. Email metrics are recomputed from the frozen checkpoint under m_bert_seed_extension.py's uniform protocol. The legacy archive values above remain frozen in their original JSON; for plain BERT-ABMIL the May-2026 producer script no longer exists and its spearman/entropy convention is not reproducible from surviving code, so only AUPRC/F1/entropy are aggregated (Table 1 has no Spearman column)."
+}

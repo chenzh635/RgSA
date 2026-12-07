@@ -4,12 +4,19 @@ Replaces every localization number in Table 'main_results' and regenerates
 the paired-bootstrap markers vs Ours from per-email GT score caches:
 
   - experiments/gt_scores.json            (old caches: Random, ABMIL seeds,
-                                           BERT-ABMIL, Sparse BERT, Snorkel,
+                                           the seed-42 BERT-ABMIL/Sparse BERT
+                                           per-email maps, Snorkel,
                                            Rules-only; broken AI2TALE and old
                                            Ours rows are NOT used)
   - experiments/m1_faithful_gt_scores.json (faithful AI2TALE, 3 seeds)
   - experiments/final_gt_eval.json         (final Ours, 3 seeds; produced by
                                            m_sparse_gt_eval.py --tag final)
+  - experiments/bert_seed_extension/       (R5 camera-ready seed extension:
+                                           BERT seeds 123/456 per-email maps;
+                                           seed 42 is the frozen August member
+                                           and survives only in the old cache
+                                           above, verified bit-exact against
+                                           gt_localization_results_strict.json)
 
 Output: experiments/main_table_data.json
   - per-row localization: P@1/P@3/P@5, R@3/R@5, k@90, mRank (strict, 202
@@ -37,6 +44,7 @@ GOLD_CSV = os.path.join(project_root,
 OLD = os.path.join(project_root, "experiments/gt_scores.json")
 FAITH = os.path.join(project_root, "experiments/m1_faithful_gt_scores.json")
 FINAL = os.path.join(project_root, "experiments/final_gt_eval.json")
+EXT = os.path.join(project_root, "experiments/bert_seed_extension")
 OUT = os.path.join(project_root, "experiments/main_table_data.json")
 
 KS = (1, 3, 5)
@@ -125,6 +133,23 @@ def main():
         return [{int(e): v for e, v in old[k].items()}
                 for k in old if k.startswith(prefix)]
 
+    def bert_ext_maps(family):
+        """R5 three-seed production BERT rows. Seed 42 is the frozen August
+        member: its checkpoint was re-evaluated (never retrained) under
+        m_bert_seed_extension.py, and its per-email map survives only in the
+        old cache, where per_email_from_scores reproduces the frozen strict
+        JSON bit-exactly. Seeds 123/456 are frozen-recipe replications whose
+        maps ship in bert_seed_extension/."""
+        label = {"bert_abmil": "BERT-ABMIL",
+                 "sparse_bert": "Sparse BERT-ABMIL"}[family]
+        maps = [{int(e): v for e, v in old[label].items()}]
+        for seed in (123, 456):
+            with open(os.path.join(EXT, f"{family}_seed{seed}",
+                                   "gt_scores.json")) as f:
+                d = json.load(f)
+            maps.append({int(e): v for e, v in d.items()})
+        return maps
+
     rows = {}
 
     def build_row(name, maps_or_key, multi=True):
@@ -145,8 +170,8 @@ def main():
     faith_maps = [[{int(e): v for e, v in
                     faith[k]["gt_scores"].items()} for k in faith]]
     build_row("AI2TALE", faith_maps[0])
-    build_row("BERT-ABMIL", "BERT-ABMIL", multi=False)
-    build_row("Sparse BERT-ABMIL", "Sparse BERT-ABMIL", multi=False)
+    build_row("BERT-ABMIL", bert_ext_maps("bert_abmil"))
+    build_row("Sparse BERT-ABMIL", bert_ext_maps("sparse_bert"))
     build_row("Rules-only", "Rules-only", multi=False)
     build_row("Snorkel", "Snorkel", multi=False)
     final_maps = [{int(e): v for e, v in final[k].items()} for k in final]

@@ -1,8 +1,24 @@
 # Provenance: Sparse BERT checkpoint and its rule weight (2026-10-24)
 
+## R5 update (2026-12-07): this checkpoint is the seed-42 member
+
+Under the R5 three-seed protocol (seeds 42/123/456), the Table 1 Sparse BERT
+row is now the three-seed aggregate in `experiments/bert_seed_extension/`
+(`seed_extension_summary.json`; P@1 0.653 ± .004, email AUPRC 0.9963), not
+this single August endpoint. The August checkpoint documented below was
+re-evaluated under the uniform driver, never retrained, and survives as the
+reported seed-42 member (its P@1 is 0.649). The λ_rule = 3.0 provenance
+documented here is exactly the prior-heavy-point disclosure retained in the
+Table 1 ‡ note. The frozen-encoder λ = 1.0 replication estimate in the final
+section (0.417 → 0.607, +0.19 [+0.14, +0.24]) is unchanged and is not the
+production Table 1 row.
+
+## Original 2026-10-24 note
+
 This note documents the configuration of the single "Sparse BERT" production
-checkpoint whose metrics appear as the **Sparse BERT** row of Table 1 in the
-ICMLC 2027 submission (P@1 0.649, R@3 0.754, email AUPRC 0.9962, F1 0.9693).
+checkpoint whose metrics appeared as the **Sparse BERT** row of Table 1 in
+the pre-R5 ICMLC 2027 submission (P@1 0.649, R@3 0.754, email AUPRC 0.9962,
+F1 0.9693).
 The checkpoint itself (`sparse_bert_best_model.pt`, ~255 MB) is **not
 redistributed** (checkpoints are excluded from this repository); `results.json`
 in this directory is the frozen output it produced.

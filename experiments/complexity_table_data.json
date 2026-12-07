@@ -1,0 +1,103 @@
+{
+  "generated": "2026-12-06",
+  "source_script": "experiments/scripts/m_complexity_table.py",
+  "counting_basis": "numel over frozen production checkpoint state dicts",
+  "hardware": "Apple M2 Pro, PyTorch 2.8.0 MPS, 16 GB; batch 32 for all rows including BERT, Adam lr=1e-3 wd=1e-4, 10 epochs",
+  "notation": {
+    "S": "sentences per email (<=100)",
+    "L": "word tokens per sentence (<=50)",
+    "L_prime": "subword tokens per sentence (DistilBERT tokenizer)",
+    "V": 311774,
+    "d": 150,
+    "D_cnn": 64,
+    "d_bert": 768,
+    "ell_bert": 6,
+    "a": 64,
+    "K": "trigger keyword vocabulary size"
+  },
+  "param_counts": {
+    "ABMIL": {
+      "total": 46815830,
+      "trainable": 46815830,
+      "cnn_embedding_table": 46766100,
+      "frozen_distilbert": null,
+      "checkpoint_epoch": 8,
+      "state_dict_probe_shape": [
+        311774,
+        150
+      ]
+    },
+    "Sparse ABMIL (ours)": {
+      "total": 46815830,
+      "trainable": 46815830,
+      "cnn_embedding_table": 46766100,
+      "frozen_distilbert": null,
+      "checkpoint_epoch": 6,
+      "state_dict_probe_shape": [
+        311774,
+        150
+      ]
+    },
+    "AI2TALE-faithful": {
+      "total": 46871128,
+      "trainable": 46871128,
+      "cnn_embedding_table": 46766100,
+      "frozen_distilbert": null,
+      "checkpoint_epoch": 9,
+      "state_dict_probe_shape": [
+        311774,
+        150
+      ]
+    },
+    "Snorkel": {
+      "total": 46833901,
+      "trainable": 46833901,
+      "cnn_embedding_table": 46766100,
+      "frozen_distilbert": null,
+      "checkpoint_epoch": 9,
+      "state_dict_probe_shape": [
+        311774,
+        150
+      ]
+    },
+    "BERT-ABMIL": {
+      "total": 66518914,
+      "trainable": 156034,
+      "cnn_embedding_table": null,
+      "frozen_distilbert": 66362880,
+      "checkpoint_epoch": 7,
+      "state_dict_probe_shape": [
+        30522,
+        768
+      ]
+    },
+    "Sparse BERT (ours)": {
+      "total": 66518914,
+      "trainable": 156034,
+      "cnn_embedding_table": null,
+      "frozen_distilbert": 66362880,
+      "checkpoint_epoch": 6,
+      "state_dict_probe_shape": [
+        30522,
+        768
+      ]
+    }
+  },
+  "wall_clock_minutes": {
+    "_source": "experiments/archive/training_log.json; paper Sec 4.1",
+    "Rules-only": "no training",
+    "ABMIL": "~15",
+    "Sparse ABMIL (ours)": "~20",
+    "AI2TALE-faithful": "~180",
+    "Snorkel": "~30 (label model <1 min plus CNN classifier)",
+    "BERT-ABMIL": "~154",
+    "Sparse BERT (ours)": "~154"
+  },
+  "big_O_per_email": {
+    "rules_only": "O(S L |K|) string matching",
+    "cnn_family": "O(S L d D_cnn) CNN encoding (kernel 3) + O(S D_cnn a) attention/MIL head",
+    "bert_family": "O(S L' d_bert^2 ell_bert) frozen DistilBERT encoding + O(S d_bert a) trainable head"
+  },
+  "inference_note": "paper Sec 5: BERT pipeline 7x inference cost vs the CNN recipe (frozen claim, unchanged)",
+  "replication_pipeline_note": "cached 768-d embeddings, ~80 s/run; a different, non-comparable pipeline (paper footnote 3)"
+}

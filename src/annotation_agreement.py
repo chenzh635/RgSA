@@ -5,11 +5,14 @@ per-sentence agreement:
 
   - Fleiss' kappa over all raters (= Scott's pi for 2 raters)
   - pairwise Cohen's kappa + confusion matrices
-  - raw agreement, per-stratum breakdown
+  - raw agreement, per-stratum breakdown (only when exports carry stratum)
   - disagreements.csv (items without unanimity) + agreement_report.json
 
 CSV columns expected:
-    email_id, stratum, sentence_idx, sentence_text, is_phishing_sentence, reason
+    email_id, [stratum,] sentence_idx, sentence_text, is_phishing_sentence, reason
+The stratum column is optional (the rater-3 blind export omits it; stratified
+reporting then joins experiments/human_annotation/analyst_only/
+pilot30_stratum_map.json on email_id).
 
 Usage:
     python src/annotation_agreement.py ann_a.csv ann_b.csv [ann_c.csv] \
@@ -33,10 +36,10 @@ def load_annotations(path: Path) -> dict:
     """Return {(email_id, sentence_idx): {'label','stratum','text'}}.
 
     Accepts both annotate.html export formats:
-    - CSV with columns email_id, sentence_idx, sentence_text, stratum,
+    - CSV with columns email_id, [stratum,] sentence_idx, sentence_text,
       is_phishing_sentence, reason
     - JSON with top-level {"annotations": [{email_id, sentence_idx,
-      sentence_text, stratum, label, reason}, ...]}
+      sentence_text, label, reason}, ...]} (stratum optional)
     Keys are normalized to (int email_id, int sentence_idx) so raters using
     different formats can be merged.
     """

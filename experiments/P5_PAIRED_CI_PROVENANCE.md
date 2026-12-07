@@ -4,6 +4,24 @@ The repository retains **two generations** of strict-GT localization scoring.
 This note explains which one corresponds to the submitted ICMLC 2027 paper's
 Table 1, so that readers do not mix them.
 
+## R5 update (2026-12-07): the two BERT rows below are superseded
+
+The BERT-ABMIL and Sparse BERT entries in the 2026-10-24 table, and the
+statement that the strict snapshot's "BERT rows remain current", describe the
+pre-R5 single-run (seed-42) state. Under the R5 three-seed protocol (seeds
+42/123/456; see `bert_seed_extension/`, `seed_extension_summary.json`, and the
+Table 1 caption note), the current paired P@5 differences (row minus ours,
+5,000 resamples, n = 202) in `main_table_data.json` are:
+
+| Row | Δ P@5 | 95% CI | detectable |
+|---|---|---|---|
+| BERT-ABMIL | −0.021 | [−0.041, −0.003] | yes (ours better) |
+| Sparse BERT | +0.024 | [+0.007, +0.041] | yes (scorer better) |
+
+The CNN/AI2TALE/Rules-only/Snorkel rows of the 2026-10-24 table are unchanged.
+The historical body below is retained verbatim for traceability; its BERT
+statements must not be read as current.
+
 ## Current (paper) source
 
 - **`final_gt_eval.json`** (2026-10-10): production CNN pipeline, validation-selected

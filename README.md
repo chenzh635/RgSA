@@ -19,6 +19,8 @@ src/                            models, dataset, baselines, metrics, rules
   baselines/                    ABMIL, Snorkel, BERT-ABMIL, AI2TALE faithful reimplementation
   rules.py / rules_baseline.py  cognitive-trigger labeling functions
   evaluate_sentence_localization.py  GT ranking metrics and paired bootstrap CIs
+  annotation_agreement.py       multi-rater agreement and majority-vote driver
+  plot_operating_point.py       joint operating-point figure (code-output figure)
 experiments/
   configs/                      all YAML configurations (defaults.yaml is the production run)
   scripts/                      training chains, GT evaluations, figure generation
@@ -30,8 +32,15 @@ experiments/
     exports/gold_final.csv      258-email / 1,955-sentence adjudicated benchmark
     outputs/ensemble_human_kappa_round3_reconstruction.json
     scripts/reconstruct_ensemble_human_kappa.py   recomputes the published κ snapshot
-  human_annotation/             30-email two-annotator pilot + protocol + agreement report
+  human_annotation/             30-email pilot: two-annotator agreement report,
+                                  blind rater-3 package, return runbook, stratum maps
+  bert_seed_extension/          R5 three-seed BERT outputs (seeds 42/123/456):
+                                  per-seed results.json + per-email gt_scores.json,
+                                  seed_extension_summary.json (JSON only; .pt not shipped)
   *_results.json, main_table_data.json, ...       frozen scalar results behind every paper number
+  r2_structural_slices.json     pre-registered structural-bias slicing (R2)
+  complexity_table_data.json    parameter-count / wall-clock complexity table (O3)
+  fig_operating_point.pdf/.png  relocated operating-point figure + supplementary_operating_point.md
 phishingdata/kwords_stem.json   cognitive-trigger keyword stems (shipped)
 ```
 
@@ -72,11 +81,17 @@ python experiments/scripts/run_sparse_bert.py
 **Pipeline naming.** The paper distinguishes the production **CNN** pipeline
 (`main.py`, ~21 min) from the production **BERT** pipeline (frozen DistilBERT,
 64-d head, ~154 min); their GT ranges are not interchangeable. The Table 1
-Sparse BERT row is a single August-2026 run at the script's default
-`lambda_rule=3.0` (no override recorded) — a prior-heavy point, not the
-validation-selected λ=1.0 recipe. Its provenance and the controlled
-three-seed λ=1.0 estimate (P@1 0.417→0.607, paired CI +0.19 [+0.14,+0.24])
-are documented in `experiments/sparse_bert/PROVENANCE_lambda.md`.
+BERT-ABMIL and Sparse BERT rows are three-seed entries (seeds 42/123/456,
+population std ddof=0) produced by `experiments/scripts/m_bert_seed_extension.py`
+and archived in `experiments/bert_seed_extension/` (per-seed `results.json`,
+per-email `gt_scores.json`, and `seed_extension_summary.json`). Seed 42 is the
+frozen August-2026 run at the script's default `lambda_rule=3.0` (no override
+recorded) — a prior-heavy point, not the validation-selected λ=1.0 recipe;
+it was re-evaluated under the uniform driver, never retrained, and its λ
+provenance remains documented in `experiments/sparse_bert/PROVENANCE_lambda.md`.
+The controlled frozen-encoder three-seed λ=1.0 estimate (P@1 0.417→0.607,
+paired CI +0.19 [+0.14,+0.24]) is the replication pipeline described in the
+next paragraph, not the production BERT row of Table 1.
 
 Terminal-GT analyses were run once, after GT was opened, under the dated
 frozen protocol `experiments/icicml_runs/ABLATION_PROTOCOL_2026-10-22.md`
@@ -90,6 +105,11 @@ frozen protocol `experiments/icicml_runs/ABLATION_PROTOCOL_2026-10-22.md`
 | Fixed-weight label-fraction control | `experiments/scripts/icicml_fixed_lambda_gt.py` | `icicml_runs/fixed_lambda_gt.json` |
 | Ensemble–human κ snapshot | `experiments/agent_annotation/scripts/reconstruct_ensemble_human_kappa.py` | `agent_annotation/outputs/ensemble_human_kappa_round3_reconstruction.json` |
 | Main table aggregates | `experiments/scripts/m_table_data.py`, `m_sparse_gt_eval.py` | `experiments/main_table_data.json`, `final_gt_eval.json` |
+| R5 three-seed BERT rows (seeds 42/123/456) | `experiments/scripts/m_bert_seed_extension.py` | `experiments/bert_seed_extension/` (11 JSONs) |
+| Structural-bias slicing (R2) | `experiments/scripts/m_r2_slices.py` | `experiments/r2_structural_slices.json` |
+| Complexity table (O3) | `experiments/scripts/m_complexity_table.py` | `experiments/complexity_table_data.json` |
+| Multi-rater agreement | `src/annotation_agreement.py` | `human_annotation/agreement_pilot_2rater/`, rater-3 runbook |
+| Operating-point figure (relocated) | `src/plot_operating_point.py` | `experiments/fig_operating_point.pdf/.png` + `supplementary_operating_point.md` |
 | Figures | `experiments/scripts/gen_figures.py`, `src/plot_*.py` | `experiments/*.png/.pdf` |
 
 The frozen-encoder (replication) pipeline — attention head trained on cached

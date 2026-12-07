@@ -1,0 +1,43 @@
+{
+ "source": "rater3_package/pilot_30.json (pre-scrub snapshot)",
+ "generated": "2026-12-06",
+ "confidential": "analyst-only; never share with the independent rater; used for post-return stratification joins on email_idx",
+ "allocation": {
+  "low_spearman": 10,
+  "misclassified": 5,
+  "mid_spearman": 8,
+  "high_spearman": 7
+ },
+ "email_stratum": {
+  "4174": "low_spearman",
+  "4351": "mid_spearman",
+  "4451": "mid_spearman",
+  "4488": "mid_spearman",
+  "4704": "high_spearman",
+  "4805": "high_spearman",
+  "4860": "misclassified",
+  "4885": "misclassified",
+  "4963": "misclassified",
+  "5115": "mid_spearman",
+  "5144": "high_spearman",
+  "5225": "mid_spearman",
+  "5475": "low_spearman",
+  "5580": "misclassified",
+  "5990": "misclassified",
+  "6165": "low_spearman",
+  "6206": "mid_spearman",
+  "6400": "high_spearman",
+  "6413": "low_spearman",
+  "6427": "low_spearman",
+  "6488": "high_spearman",
+  "6500": "low_spearman",
+  "6542": "high_spearman",
+  "6584": "mid_spearman",
+  "6684": "mid_spearman",
+  "6713": "high_spearman",
+  "6970": "low_spearman",
+  "7097": "low_spearman",
+  "7171": "low_spearman",
+  "7934": "low_spearman"
+ }
+}
